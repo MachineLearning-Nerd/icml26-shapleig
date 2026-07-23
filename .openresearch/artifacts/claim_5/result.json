@@ -11,14 +11,33 @@
   },
   "paper_scope": {
     "task_count": 15,
-    "task_players_in_table_order": [10, 8, 8, 10, 10, 10, 16, 16, 8, 60, 79, 101, 14, 9, 16],
+    "task_players_in_table_order": [
+      10,
+      8,
+      8,
+      10,
+      10,
+      10,
+      16,
+      16,
+      8,
+      60,
+      79,
+      101,
+      14,
+      9,
+      16
+    ],
     "maximum_players": 101,
     "maximum_budget": 512,
     "reported_small_game_hp_fit_upper_seconds": 120,
     "reported_large_game_hp_fit_upper_seconds": 1500,
     "reported_small_game_eig_upper_seconds": 1,
     "reported_large_game_eig_upper_seconds": 30,
-    "timed_blocks": ["gp.fit()", "EIGFunctionProperty(candidate_set, ...)"]
+    "timed_blocks": [
+      "gp.fit()",
+      "EIGFunctionProperty(candidate_set, ...)"
+    ]
   },
   "prerequisite_audit": {
     "python_contract": {
@@ -27,9 +46,23 @@
       "compatible": false
     },
     "module_audit": {
-      "required": ["torch", "gpytorch", "botorch", "hydra", "yahpo_gym", "tabpfn"],
+      "required": [
+        "torch",
+        "gpytorch",
+        "botorch",
+        "hydra",
+        "yahpo_gym",
+        "tabpfn"
+      ],
       "available": [],
-      "missing": ["torch", "gpytorch", "botorch", "hydra", "yahpo_gym", "tabpfn"]
+      "missing": [
+        "torch",
+        "gpytorch",
+        "botorch",
+        "hydra",
+        "yahpo_gym",
+        "tabpfn"
+      ]
     },
     "author_locked_versions": {
       "torch": "2.9.1",
@@ -65,7 +98,7 @@
   ],
   "non_equivalent_diagnostic": {
     "description": "single-candidate NumPy ESP computation at p=101",
-    "seconds": 2.839052958006505,
+    "seconds": 3.510042416048236,
     "note": "This is not the paper's vectorized 1024-candidate per-iteration time.",
     "treated_as_claim_evidence": false
   },
@@ -76,6 +109,6 @@
   "environment": {
     "fixed_command": "uv sync --frozen && uv run python repro/src/reproduce.py",
     "python": "3.12.11",
-    "git_sha": "9a7dd14ee71d24f618bef9b0cd041ef833dee190"
+    "git_sha": "05258258c9e7da4b7e4eac0699c241b0060fd5fa"
   }
 }

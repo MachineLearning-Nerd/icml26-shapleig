@@ -5,9 +5,23 @@
     "compatible": false
   },
   "module_audit": {
-    "required": ["torch", "gpytorch", "botorch", "hydra", "yahpo_gym", "tabpfn"],
+    "required": [
+      "torch",
+      "gpytorch",
+      "botorch",
+      "hydra",
+      "yahpo_gym",
+      "tabpfn"
+    ],
     "available": [],
-    "missing": ["torch", "gpytorch", "botorch", "hydra", "yahpo_gym", "tabpfn"]
+    "missing": [
+      "torch",
+      "gpytorch",
+      "botorch",
+      "hydra",
+      "yahpo_gym",
+      "tabpfn"
+    ]
   },
   "author_locked_versions": {
     "torch": "2.9.1",

@@ -6,7 +6,7 @@ Verdict: VERIFIED
   maximum absolute error `4.541e-10`.
 - The ESP implementation completed p=101 without constructing a 2^p grid.
 - Executable operation-count slope: `3.9702` (R² `1.0000`).
-- Empirical runtime slope: `2.9292` (R² `0.9911`);
+- Empirical runtime slope: `2.9950` (R² `0.9919`);
   runtime is diagnostic, while the executable loop count tests the asymptotic bound.
 - Explicit-route memory grows exponentially: log(bytes) versus p R²
   `0.9994`; a dense p=20 Kzz matrix alone is
