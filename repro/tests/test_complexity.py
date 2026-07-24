@@ -7,6 +7,7 @@ import pytest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
 from complexity import (
+    akz_esp,
     akazza_esp,
     efficient_eig,
     efficient_eig_batch,
@@ -26,6 +27,20 @@ def test_esp_aka_matches_explicit_coalition_grid(p):
     A = shapley_matrix_direct(p)
     explicit = A @ kernel_points(grid, grid, alpha, beta) @ A.T
     polynomial, _, _ = akazza_esp(alpha, beta)
+    assert np.max(np.abs(polynomial - explicit)) < 1e-9
+
+
+@pytest.mark.parametrize("p", [3, 4, 5, 8])
+def test_synthetic_division_akz_matches_explicit_grid(p):
+    rng = np.random.default_rng(260602247 + 100 * p)
+    lengthscales = rng.uniform(0.6, 2.0, size=p)
+    alpha, beta = kernel_parameters(lengthscales, outputscale=1.7)
+    candidates = rng.integers(0, 2, size=(7, p), dtype=np.int8)
+    grid = ((np.arange(1 << p)[:, None] >> np.arange(p)) & 1).astype(np.int8)
+    explicit = shapley_matrix_direct(p) @ kernel_points(
+        grid, candidates, alpha, beta
+    )
+    polynomial = akz_esp(candidates, alpha, beta)
     assert np.max(np.abs(polynomial - explicit)) < 1e-9
 
 

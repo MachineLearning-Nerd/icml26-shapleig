@@ -88,15 +88,27 @@ def akz_esp(
     for row_idx, row in enumerate(W):
         gamma = np.where(row == 0, alpha, beta)
         delta = np.where(row == 0, beta, alpha)
-        prefix = [np.ones(1)]
+        polynomial = np.ones(1)
         for j in range(p):
-            prefix.append(np.convolve(prefix[-1], [gamma[j], delta[j]]))
-        suffix: list[np.ndarray] = [np.empty(0) for _ in range(p + 1)]
-        suffix[p] = np.ones(1)
-        for j in range(p - 1, -1, -1):
-            suffix[j] = np.convolve([gamma[j], delta[j]], suffix[j + 1])
+            polynomial = np.convolve(polynomial, [gamma[j], delta[j]])
         for j in range(p):
-            excluded = np.convolve(prefix[j], suffix[j + 1])
+            # Divide the full degree-p polynomial by the j-th linear factor.
+            # Choosing the recurrence anchored at the larger coefficient avoids
+            # unnecessary amplification. Each division is O(p), so all p
+            # exclusions cost O(p**2), rather than recomputing p convolutions.
+            excluded = np.empty(p)
+            if gamma[j] >= delta[j]:
+                excluded[0] = polynomial[0] / gamma[j]
+                for degree in range(1, p):
+                    excluded[degree] = (
+                        polynomial[degree] - delta[j] * excluded[degree - 1]
+                    ) / gamma[j]
+            else:
+                excluded[-1] = polynomial[-1] / delta[j]
+                for degree in range(p - 1, 0, -1):
+                    excluded[degree - 1] = (
+                        polynomial[degree] - gamma[j] * excluded[degree]
+                    ) / delta[j]
             result[j, row_idx] = (
                 delta[j] * (excluded @ w_in[1:])
                 + gamma[j] * (excluded @ w_out[:-1])

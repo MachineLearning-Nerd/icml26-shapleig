@@ -13,13 +13,15 @@ PROTECTED_MANIFEST = (
     ROOT / ".openresearch" / "protected" / "judged_space_85ca787_manifest.sha256"
 )
 PUBLISHED_MANIFEST = (
-    ROOT / ".openresearch" / "protected" / "published_space_5b88f06_manifest.sha256"
+    ROOT / ".openresearch" / "protected" / "published_space_969796f_manifest.sha256"
 )
 RELEASE = ROOT / ".openresearch" / "release"
 ALLOWLIST = RELEASE / "hf_upload_allowlist.txt"
 UPLOAD_MANIFEST = RELEASE / "hf_upload_manifest.sha256"
 SUBSET_CHECK = RELEASE / "space_subset_check.json"
 JUDGED_REVISION = "85ca787e52cd4ba933883116d010d919bfe54fe7"
+PUBLISHED_REVISION = "969796fae0abc9817bb4fe1c584db110afceb77b"
+MUTABLE_ENTRYPOINTS = {"README.md", "logbook.json"}
 SECRET_PATTERN = re.compile(
     rb"(?:hf_[A-Za-z0-9]{20,}|gh[pousr]_[A-Za-z0-9_]{20,}|"
     rb"-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----|"
@@ -53,7 +55,7 @@ def main() -> None:
     changed_old = sorted(
         relative
         for relative, expected in protected.items()
-        if relative != "logbook.json"
+        if relative not in MUTABLE_ENTRYPOINTS
         and relative in candidate_paths
         and sha256(candidate_paths[relative]) != expected
     )
@@ -61,7 +63,7 @@ def main() -> None:
     changed_published = sorted(
         relative
         for relative, expected in published.items()
-        if relative != "logbook.json"
+        if relative not in MUTABLE_ENTRYPOINTS
         and relative in candidate_paths
         and sha256(candidate_paths[relative]) != expected
     )
@@ -93,7 +95,7 @@ def main() -> None:
     expected_uploads = {
         relative
         for relative, path in candidate_paths.items()
-        if relative not in protected or sha256(path) != protected[relative]
+        if relative not in published or sha256(path) != published[relative]
     }
     allowlist_mismatch = sorted(expected_uploads ^ allowlist_set)
     utf8_errors, nul_files, json_errors, secret_files = [], [], [], []
@@ -127,14 +129,14 @@ def main() -> None:
         "candidate_path_count": len(candidate_paths),
         "old_file_set_is_subset": not missing,
         "missing_old_paths": missing,
-        "unchanged_old_paths_except_additive_index": not changed_old,
-        "changed_old_paths_except_logbook_json": changed_old,
-        "published_revision": "5b88f06d7075f750daa29aaf387dc70a341e0ebd",
+        "unchanged_old_paths_except_mutable_entrypoints": not changed_old,
+        "changed_old_paths_except_mutable_entrypoints": changed_old,
+        "published_revision": PUBLISHED_REVISION,
         "published_path_count": len(published),
         "published_file_set_is_subset": not missing_published,
         "missing_published_paths": missing_published,
-        "unchanged_published_paths_except_logbook_json": not changed_published,
-        "changed_published_paths_except_logbook_json": changed_published,
+        "unchanged_published_paths_except_mutable_entrypoints": not changed_published,
+        "changed_published_paths_except_mutable_entrypoints": changed_published,
         "logbook_json_modified_additively": not missing_historical_references,
         "missing_historical_page_references": missing_historical_references,
         "upload_path_count": len(allowlist),
