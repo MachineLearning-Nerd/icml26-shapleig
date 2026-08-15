@@ -1,87 +1,140 @@
-# ShaplEIG reproduction: exact CPU counterexamples on official tasks
+# icml26-shapleig
 
-This repository reproduces claims from
-**“ShaplEIG: Bayesian Experimental Design for Shapley Value Estimation”**
-([arXiv 2606.02247](https://arxiv.org/abs/2606.02247)). The strongest new
-finding is a matched counterexample to the judge's broad Figure 1 performance
-claim. On all three exact 10-player data-valuation tasks, Regression MSR has
-lower mean MSE than ShaplEIG at budget 16; all three comparisons survive a
-paired bootstrap, Wilcoxon test, and Holm correction over the complete
-60-comparison search.
+Independent ICML 2026 reproduction and evidence audit for
+[*ShaplEIG: Bayesian Experimental Design for Shapley Value Estimation*](https://arxiv.org/abs/2606.02247).
 
-| Claim | Paper result | Observed result | Assessment |
-|---|---|---|---|
-| Closed-form complexity | \(O(p^4+t^3)\) vs. \(O(4^p t)\) | operation slope 3.970; 21 explicit checks, max error \(4.54\times10^{-10}\); \(p=101\) completed | **VERIFIED** |
-| Evaluation scope | 15 tasks, 4 families, budget 512 | four exact tasks executed across two families, 600 checked rows, budget 64 | **TOY subset; full claim BLOCKED** |
-| SOTA performance | lower MSE across the 15 Figure 1 tasks and varying budgets | Regression MSR wins at budget 16 on all three exact public data-valuation tasks | **FALSIFIED** |
-| GP ablation | EIG beats Random, Leverage, Uncertainty | GP+Uncertainty wins 4/5 mean-MSE budgets | **FALSIFIED** |
-| Per-iteration overhead | EIG <30 s; refit up to ~25 min | 80 decomposed timing cells at \(p=9–10\); max fit 0.678 s and EIG 0.421 s | **TOY subset; full claim BLOCKED** |
+Paper authors: David Rundel, Fabian Fumagalli, Maximilian Muschalik, Bernd
+Bischl, and Matthias Feurer.
 
-The agreed compute is local CPU: Apple arm64, 8 logical CPUs, Python 3.12.11,
-one locked repository `.venv`, no GPU, and $0 external compute cost. The
-exact three-task search took 582.80 seconds; its first cumulative run took
-990.35 seconds. A subsequent immutable release-gate run regenerated the full
-suite in 29m26s. The paper prose separately allows very short early-budget
-exceptions, so the report states that nuance and does not claim a complete
-15-task rerun.
+This repository is an independent reproduction and audit. It is not the
+authors' official implementation and it does not claim an affiliation with
+the authors. The paper's official implementation is [`slds-lmu/shapleig`](https://github.com/slds-lmu/shapleig).
 
-[Read the illustrated technical report](reports/shapleig-claims/report.md) ·
-[Read the Claims 2 and 5 partial-evidence report](reports/c2-c5-partial/report.md) ·
-[Open the tutorial marimo notebook](notebooks/shapleig_claims.py)
+## Scientific status
 
-[![Open in molab](https://marimo.io/molab-shield.svg)](https://molab.marimo.io/github/MachineLearning-Nerd/icml26-repro-ub9PwBtHqD-shapleig/blob/master/notebooks/shapleig_claims.py)
+The verdicts below are the outcomes of the registered contracts in
+`.openresearch/artifacts/claim_*`:
 
-## Experiment log
+| Claim | Contract tested | Current result | Evidence |
+| --- | --- | --- | --- |
+| C1 — closed-form complexity | Theorem 3.1 and Appendix B.4 | **VERIFIED** | [C1 evidence](CLAIM_EVIDENCE.md#claim-1--closed-form-eig-complexity) |
+| C2 — paper evaluation scope | 15 tasks, 4 families, repetitions and budgets through 512 | **BLOCKED**: 4-task/2-family subset only | [C2 evidence](CLAIM_EVIDENCE.md#claim-2--fifteen-task-evaluation-scope) |
+| C3 — accuracy against named baselines | Broad Figure 1 contract | **FALSIFIED** by three corrected budget-16 counterexamples | [C3 evidence](CLAIM_EVIDENCE.md#claim-3--accuracy-against-named-baselines) |
+| C4 — GP acquisition ablation | Figure 3 / Appendix D.2.1 | **FALSIFIED**: GP+Uncertainty wins 4 of 5 mean-MSE budgets | [C4 evidence](CLAIM_EVIDENCE.md#claim-4--gp-acquisition-ablation) |
+| C5 — per-iteration overhead | Figures 5–6 across the paper scope | **BLOCKED**: source-matched 3-task subset only | [C5 evidence](CLAIM_EVIDENCE.md#claim-5--per-iteration-computational-overhead) |
 
-Every formal node uses the exact same command:
-`uv sync --frozen && uv run python repro/src/reproduce.py`.
+“Falsified” refers to the exact registered contract, not to every narrower
+sentence in the paper. “Blocked” means that the available implementation,
+inputs, or scope do not support the full contract; partial evidence is kept
+visible but is not promoted to a pass.
 
-| Branch / experiment | Purpose or change | Exact run command | Assessment / outcome | Compute |
-|---|---|---|---|---|
-| [`orx/frozen-judged-baseline`](https://github.com/MachineLearning-Nerd/icml26-repro-ub9PwBtHqD-shapleig/tree/orx/frozen-judged-baseline) | Freeze judged state and locked environment | `uv sync --frozen && uv run python repro/src/reproduce.py` | Retained judged evidence; 18 tests passed | local CPU, 8m16s |
-| [`orx/c1-esp-empirical-scaling`](https://github.com/MachineLearning-Nerd/icml26-repro-ub9PwBtHqD-shapleig/tree/orx/c1-esp-empirical-scaling) | Exact-vs-polynomial complexity audit | `uv sync --frozen && uv run python repro/src/reproduce.py` | Claim 1 VERIFIED | local CPU, 4m25s |
-| [`orx/c5-per-iteration-overhead-audit`](https://github.com/MachineLearning-Nerd/icml26-repro-ub9PwBtHqD-shapleig/tree/orx/c5-per-iteration-overhead-audit) | Pin timed code and audit prerequisites | `uv sync --frozen && uv run python repro/src/reproduce.py` | Claim 5 BLOCKED | local CPU, 4m25s |
-| [`orx/c2-c3-exact-task-availability-audit`](https://github.com/MachineLearning-Nerd/icml26-repro-ub9PwBtHqD-shapleig/tree/orx/c2-c3-exact-task-availability-audit) | Inventory 15 tasks; smoke exact public routes | `uv sync --frozen && uv run python repro/src/reproduce.py` | Claims 2–3 BLOCKED | local CPU, 4m45s |
-| [`orx/cumulative-five-claim-evidence-gate`](https://github.com/MachineLearning-Nerd/icml26-repro-ub9PwBtHqD-shapleig/tree/orx/cumulative-five-claim-evidence-gate) | Package Claim 4 and rerun every accepted gate | `uv sync --frozen && uv run python repro/src/reproduce.py` | C1 VERIFIED; C4 FALSIFIED; C2/C3/C5 BLOCKED | local CPU, 6m10s |
-| [`orx/release-candidate-report-and-logbook`](https://github.com/MachineLearning-Nerd/icml26-repro-ub9PwBtHqD-shapleig/tree/orx/release-candidate-report-and-logbook) | Reader-facing report, notebook, protected Space candidate | `uv sync --frozen && uv run python repro/src/reproduce.py` | Five-claim release gate passed | local CPU, 9m31s |
-| [`orx/c3-exact-data-valuation-counterexample-search`](https://github.com/MachineLearning-Nerd/icml26-repro-ub9PwBtHqD-shapleig/tree/orx/c3-exact-data-valuation-counterexample-search) | Three exact tasks, 30 games each, 60 corrected comparisons | `uv sync --frozen && uv run python repro/src/reproduce.py` | Claim 3 FALSIFIED under the registered judge-claim contract | local CPU, 16m36s |
-| [`orx/c3-falsification-release-gate`](https://github.com/MachineLearning-Nerd/icml26-repro-ub9PwBtHqD-shapleig/tree/orx/c3-falsification-release-gate) | Regenerate all claims and validate the additive logbook/report candidate | `uv sync --frozen && uv run python repro/src/reproduce.py` | C1 VERIFIED; C3/C4 FALSIFIED; C2/C5 BLOCKED; release validation passed | local CPU, 29m26s |
-| [`orx/claim-3-final-release-report`](https://github.com/MachineLearning-Nerd/icml26-repro-ub9PwBtHqD-shapleig/tree/orx/claim-3-final-release-report) | Presentation-only provenance update after the immutable gate | Not run as an experiment (publication surface) | Published in prior Space revision | — |
-| [`orx/c5-decomposed-exact-task-timing-subset`](https://github.com/MachineLearning-Nerd/icml26-repro-ub9PwBtHqD-shapleig/tree/orx/c5-decomposed-exact-task-timing-subset) | Measure GP fitting and EIG separately on four exact public tasks | `uv sync --frozen && uv run python repro/src/reproduce.py` | Claim 5 TOY subset; full claim remains BLOCKED | local CPU, 50m14s |
-| [`orx/c2-four-task-executed-subset`](https://github.com/MachineLearning-Nerd/icml26-repro-ub9PwBtHqD-shapleig/tree/orx/c2-four-task-executed-subset) | Register 600 checked ShaplEIG observations over four exact tasks | `uv sync --frozen && uv run python repro/src/reproduce.py` | Claim 2 TOY subset; full claim remains BLOCKED | local CPU, 21m48s |
-| `master` | Public publication surface | Not run as an experiment (publication surface) | HF revision `6902e5b8`; awaiting live judge | — |
+## How each claim is produced
 
-## Reproduce
+The fixed entry point is:
 
 ```bash
 uv sync --frozen
 uv run python repro/src/reproduce.py
 ```
 
-The command downloads and hash-checks 120 pinned public games (30 ViT-9 plus
-90 data-valuation games), runs the tests, regenerates raw results and figures,
-runs independent claim checkers, and exits nonzero on a failed accepted gate.
-Evidence is under
-`.openresearch/artifacts/claim_1` through `.openresearch/artifacts/claim_5`.
+The claim pipeline is deliberately auditable:
 
-For the tutorial notebook:
+1. `docs/paper.txt` and `.openresearch/source/source_audit.md` record the
+   paper anchors, quantifiers, assumptions, and source hashes.
+2. Each claim has a JSON contract, a runner, raw output, a result, an
+   independent checker, and a deliberately mutated negative control.
+3. The result JSON is accepted only when the checker and negative control
+   agree with the registered contract.
+4. The evaluator-visible evidence is copied into
+   `.trackio/logbook/evidence/current/` and linked from the current logbook
+   page.
+5. `repro/src/validate_release_candidate.py` checks the additive evidence
+   package, historical-page references, UTF-8/JSON safety, and allowlist
+   integrity.
+
+The complete producer-to-evidence map is in
+[`CLAIM_EVIDENCE.md`](CLAIM_EVIDENCE.md). The paper/data hashes and upstream
+commits are in [`SOURCE_MANIFEST.md`](SOURCE_MANIFEST.md).
+
+## Branches
+
+`main` is the public documentation and verifier surface. The original
+`master` and `orx/*` experiment branches are preserved as history but are
+normalized into purpose-based `evidence/*` and `release/*` names. The exact
+mapping and role of every branch is recorded in
+[`BRANCH_AUDIT.md`](BRANCH_AUDIT.md).
+
+## Repository layout
+
+| Path | Purpose |
+| --- | --- |
+| `repro/src/` | Reproduction runners, claim contracts, checkers, and data fetchers |
+| `repro/tests/` | Focused mathematical, contract, negative-control, and data-integrity tests |
+| `.openresearch/artifacts/claim_1` … `claim_5` | Machine-readable contracts, raw evidence, results, and checkers |
+| `.trackio/logbook/pages/current-verification/page.md` | Evaluator-visible current evidence page |
+| `outputs/real_application/` | Retained one-task ImageNet/ViT-9 benchmark and statistics |
+| `APPROACH_LEDGER.md` | Route-by-route audit of the real-application implementation |
+| `CLAIM_EVIDENCE.md` | Claim-to-script-to-artifact map and boundaries |
+| `SOURCE_MANIFEST.md` | Paper, upstream code, data, and environment provenance |
+| `BRANCH_AUDIT.md` | Old-to-clean branch mapping and branch responsibilities |
+| `CITATION.cff` | Citation metadata for this audit and the paper |
+| `verify_final.py` | Fail-closed structural, identity, release-gate, and focused-test verifier |
+
+## Reproduce and verify
+
+For the full cumulative run, which downloads data and can take substantially
+longer than the focused checks:
 
 ```bash
-uvx marimo edit notebooks/shapleig_claims.py
-uvx marimo run notebooks/shapleig_claims.py
+uv sync --frozen
+uv run python repro/src/reproduce.py
 ```
 
-The notebook embeds small accepted results and does not trigger the formal
-experiment.
+For a fresh-clone verification of the published repository state:
 
-## Scope and limitations
+```bash
+uv sync --frozen
+uv run python verify_final.py
+```
 
-The paper source is pinned by SHA-256 and theorem/figure anchors. The public
-task inventory contains six complete precomputed tasks and three executable
-tree tasks. Claim 3's counterexample uses three of those exact public tasks;
-it is not presented as complete Figure 1 recreation. Exact reproduction of
-the remaining TabPFN and YAHPO tasks needs
-unpublished/manual inputs and a different author runtime contract. Adaptive GP
-choices are sensitive to near-tied floating-point scores, although the Claim 4
-budget-level outcome is stable across the judged and cumulative runs. No score
-increase is claimed; only a future live judge can change the judged score.
+`verify_final.py` checks the final branch surface, canonical commit identity,
+paper-claim verdicts, the additive release gate, and the focused test suite.
+It does not silently convert a partial result into a full reproduction and it
+does not rerun the expensive cumulative experiment.
+
+The focused tests can also be run directly:
+
+```bash
+uv run pytest -q repro/tests
+```
+
+## Reproduction boundaries
+
+- C1 uses the paper's weighted-Hamming GP assumptions and verifies the
+  closed-form route against explicit calculations, including the paper's
+  maximum tested player count (`p=101`). Runtime measurements remain
+  hardware-specific.
+- C2's public inventory exposes six complete precomputed tasks and three
+  executable tree constructors, but the full 15-task/four-family matrix is
+  not available under the immutable environment contract.
+- C3 is a complete, corrected 30-repetition audit of three exact public
+  data-valuation tasks. It is a counterexample to the broad registered
+  Figure 1 contract, not a claim to have rerun every paper task.
+- C4 is the official 30-game ViT-9 ablation grid across five budgets.
+- C5 retains a source-matched timing subset for the three large tree tasks;
+  the author Torch/BoTorch runtime, all 15 tasks, repetitions, and full
+  adaptive trajectories remain unavailable, so the full claim stays blocked.
+
+## Citation and thanks
+
+Please cite the paper when using this repository. Machine-readable metadata
+is in [`CITATION.cff`](CITATION.cff), and a BibTeX entry is provided in
+[`SOURCE_MANIFEST.md`](SOURCE_MANIFEST.md).
+
+Thank you to David Rundel, Fabian Fumagalli, Maximilian Muschalik, Bernd
+Bischl, and Matthias Feurer for the paper, the official implementation, and
+the public task artifacts that made this independent reproduction and its
+limitations possible. Reproductions are most useful when they make both
+successful checks and blocked or contradictory claims easy to inspect.
+
+Maintained by [MachineLearning-Nerd](https://github.com/MachineLearning-Nerd).

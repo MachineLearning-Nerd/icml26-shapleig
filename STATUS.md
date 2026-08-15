@@ -1,20 +1,28 @@
-# STATUS — ShaplEIG (`ub9PwBtHqD`)
+# Status — `icml26-shapleig`
 
-**Last updated:** 2026-07-23. **State:** published; awaiting live judge.
+**Last updated:** 2026-08-15
 
-Hugging Face Space: `DineshAI/ub9PwBtHqD` at exact revision
-`6902e5b8008725541c7361d2e6c9f36cd09f5537`.
+**Repository:** <https://github.com/MachineLearning-Nerd/icml26-shapleig>
 
-## Current evidence
+**Role:** independent ICML 2026 reproduction and evidence audit
 
-- Claim 1: **VERIFIED**.
-- Claim 2: full 15-task claim **BLOCKED**; new **TOY** subset executes four
-  exact tasks, two families, 30 games per task, and budgets through 64.
-- Claim 3: **FALSIFIED** under the registered broad judge-claim contract.
-- Claim 4: **FALSIFIED**.
-- Claim 5: full overhead claim **BLOCKED**; new **TOY** subset contains 80
-  decomposed timing cells at 9–10 players.
+## Current verdicts
 
-The published update is additive: all 73 files from the prior Space revision
-and all 21 files from the originally judged revision remain reachable. No
-score increase is claimed until the live judge evaluates the new revision.
+| Claim | Result | Scope boundary |
+| --- | --- | --- |
+| C1 — closed-form complexity | **VERIFIED** | Theorem 3.1/Appendix B.4 contract; 21 explicit checks and `p=101` execution |
+| C2 — evaluation scope | **BLOCKED** | Four exact tasks, two families, budgets through 64; full 15-task contract unavailable |
+| C3 — named-baseline accuracy | **FALSIFIED** | Three exact 10-player data-valuation counterexamples at budget 16 |
+| C4 — GP acquisition ablation | **FALSIFIED** | GP+Uncertainty has lower mean MSE at 4 of 5 official ViT-9 budgets |
+| C5 — computational overhead | **BLOCKED** | Three source-matched large tasks and one seed; author runtime/data contract incomplete |
+
+The current evaluator-visible evidence is
+[`.trackio/logbook/pages/current-verification/page.md`](.trackio/logbook/pages/current-verification/page.md).
+The claim producer and artifact map is
+[`CLAIM_EVIDENCE.md`](CLAIM_EVIDENCE.md).
+
+The former `master`/`orx/*` names were historical experiment names. The
+clean public branch set is documented in [`BRANCH_AUDIT.md`](BRANCH_AUDIT.md).
+
+This repository does not claim to be the authors' official code, and no score
+increase or author endorsement is implied.

@@ -1,0 +1,27 @@
+cff-version: 1.2.0
+message: "If you use this audit, please cite the ShaplEIG paper and identify the reproduction repository."
+title: "icml26-shapleig: Independent reproduction and evidence audit"
+type: software
+version: "0.1.0"
+repository-code: "https://github.com/MachineLearning-Nerd/icml26-shapleig"
+url: "https://github.com/MachineLearning-Nerd/icml26-shapleig"
+authors:
+  - name: MachineLearning-Nerd
+preferred-citation:
+  type: article
+  title: "ShaplEIG: Bayesian Experimental Design for Shapley Value Estimation"
+  authors:
+    - given-names: David
+      family-names: Rundel
+    - given-names: Fabian
+      family-names: Fumagalli
+    - given-names: Maximilian
+      family-names: Muschalik
+    - given-names: Bernd
+      family-names: Bischl
+    - given-names: Matthias
+      family-names: Feurer
+  year: 2026
+  journal: "arXiv preprint arXiv:2606.02247"
+  doi: "10.48550/arXiv.2606.02247"
+  url: "https://arxiv.org/abs/2606.02247"
